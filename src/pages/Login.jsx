@@ -29,12 +29,41 @@ const Login = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (validateForm()) {
-      // In a real app, this would handle login
-      console.log('Login attempted:', formData);
-      navigate('/services');
+      try {
+        const response = await fetch('http://localhost:5000/api/auth/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email: formData.email,
+            password: formData.password
+          })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          // Store token and user data in localStorage
+          localStorage.setItem('token', data.data.token);
+          localStorage.setItem('user', JSON.stringify(data.data.user));
+          console.log('Login successful:', data.data.user);
+          navigate('/services');
+        } else {
+          // Handle error
+          setErrors({ 
+            general: data.message || 'Login failed. Please try again.' 
+          });
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        setErrors({ 
+          general: 'Network error. Please check your connection.' 
+        });
+      }
     }
   };
 
@@ -97,6 +126,13 @@ const Login = () => {
               <h1 className="font-display text-3xl text-white mb-2">Welcome Back</h1>
               <p className="text-text-muted">Sign in to continue your journey</p>
             </div>
+
+            {/* General Error Message */}
+            {errors.general && (
+              <div className="mb-6 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+                <p className="text-red-500 text-sm text-center">{errors.general}</p>
+              </div>
+            )}
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-6">

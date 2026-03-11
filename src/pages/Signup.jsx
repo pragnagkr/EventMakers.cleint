@@ -76,12 +76,43 @@ const Signup = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (validateForm()) {
-      // In a real app, this would handle registration
-      console.log('Signup attempted:', formData);
-      navigate('/login');
+      try {
+        const response = await fetch('http://localhost:5000/api/auth/register', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            fullName: formData.fullName,
+            email: formData.email,
+            phone: formData.phone,
+            password: formData.password
+          })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          // Store token and user data in localStorage
+          localStorage.setItem('token', data.data.token);
+          localStorage.setItem('user', JSON.stringify(data.data.user));
+          console.log('Registration successful:', data.data.user);
+          navigate('/login'); // Redirect to login after signup
+        } else {
+          // Handle error
+          setErrors({ 
+            general: data.message || 'Registration failed. Please try again.' 
+          });
+        }
+      } catch (error) {
+        console.error('Registration error:', error);
+        setErrors({ 
+          general: 'Network error. Please check your connection.' 
+        });
+      }
     }
   };
 
@@ -149,6 +180,13 @@ const Signup = () => {
               <h1 className="font-display text-3xl text-white mb-2">Create Your Account</h1>
               <p className="text-text-muted">Join thousands crafting extraordinary events</p>
             </div>
+
+            {/* General Error Message */}
+            {errors.general && (
+              <div className="mb-6 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+                <p className="text-red-500 text-sm text-center">{errors.general}</p>
+              </div>
+            )}
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4">

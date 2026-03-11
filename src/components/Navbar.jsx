@@ -53,17 +53,17 @@ const Navbar = () => {
                 <Link
                   key={link.path}
                   to={link.path}
-                  className={`relative text-sm font-medium transition-colors duration-200 ${
+                  className={`relative text-lg font-bold transition-all duration-300 px-4 py-2 rounded-lg ${
                     isActiveLink(link.path)
-                      ? 'text-gold'
-                      : 'text-text-muted hover:text-gold'
+                      ? 'text-gold bg-gold/10 shadow-lg shadow-gold/30 scale-105'
+                      : 'text-text-muted hover:text-gold hover:bg-gold/5'
                   }`}
                 >
                   {link.label}
                   {isActiveLink(link.path) && (
                     <motion.div
                       layoutId="activeLink"
-                      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gold"
+                      className="absolute -bottom-1 left-0 right-0 h-1 bg-gold rounded-full"
                       initial={false}
                     />
                   )}
